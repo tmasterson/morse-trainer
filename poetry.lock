@@ -193,18 +193,6 @@ files = [
 ]
 
 [[package]]
-name = "readchar"
-version = "4.2.1"
-description = "Library to easily read single chars and key strokes"
-optional = false
-python-versions = ">=3.8"
-groups = ["main"]
-files = [
-    {file = "readchar-4.2.1-py3-none-any.whl", hash = "sha256:a769305cd3994bb5fa2764aa4073452dc105a4ec39068ffe6efd3c20c60acc77"},
-    {file = "readchar-4.2.1.tar.gz", hash = "sha256:91ce3faf07688de14d800592951e5575e9c7a3213738ed01d394dcc949b79adb"},
-]
-
-[[package]]
 name = "sounddevice"
 version = "0.5.5"
 description = "Play and Record Sound with Python"
@@ -229,4 +217,4 @@ numpy = ["numpy"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12"
-content-hash = "1398cc276b111dcda1b255f3943a74804337c5ce9dd03e7c4dce3d7d026755d4"
+content-hash = "d1ec2749b7980c04770f5facefbc9a4d97190e4d35af2fece1ab79039b87cb57"
