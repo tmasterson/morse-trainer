@@ -1,0 +1,81 @@
+package audio
+
+import (
+	"bytes"
+	"encoding/binary"
+	"errors"
+	"math"
+	"time"
+
+	"github.com/ebitengine/oto/v3"
+	"github.com/tmasterson/morse-trainer/internal/domain"
+)
+
+type Player struct {
+	context *oto.Context
+}
+
+func NewPlayer() (*Player, error) {
+	context, ready, err := oto.NewContext(&oto.NewContextOptions{
+		SampleRate:   44100,
+		ChannelCount: 1,
+		Format:       oto.FormatSignedInt16LE,
+	})
+	if err != nil {
+		return nil, err
+	}
+	<-ready
+	return &Player{context: context}, nil
+}
+
+func (p *Player) Play(message string, wpm int) error {
+	if p == nil || p.context == nil {
+		return errors.New("audio player is not initialized")
+	}
+	timing, err := domain.TimingForWPM(wpm)
+	if err != nil {
+		return err
+	}
+	var samples bytes.Buffer
+	for _, c := range message {
+		if c == ' ' {
+			appendSilence(&samples, timing.Word)
+			continue
+		}
+		code, ok := domain.Morse[rune(c)]
+		if !ok {
+			continue
+		}
+		for i, mark := range code {
+			if i > 0 {
+				appendSilence(&samples, timing.IntraCharacter)
+			}
+			if mark == '.' {
+				appendTone(&samples, timing.Dot)
+			} else {
+				appendTone(&samples, timing.Dash)
+			}
+		}
+		appendSilence(&samples, timing.Letter)
+	}
+	player := p.context.NewPlayer(bytes.NewReader(samples.Bytes()))
+	player.Play()
+	for player.IsPlaying() {
+		time.Sleep(5 * time.Millisecond)
+	}
+	return player.Close()
+}
+
+func appendTone(out *bytes.Buffer, duration float64) {
+	const sampleRate = 44100
+	count := int(duration * sampleRate)
+	for i := 0; i < count; i++ {
+		value := int16(math.Sin(2*math.Pi*650*float64(i)/sampleRate) * 0.25 * math.MaxInt16)
+		_ = binary.Write(out, binary.LittleEndian, value)
+	}
+}
+
+func appendSilence(out *bytes.Buffer, duration float64) {
+	const sampleRate = 44100
+	out.Write(make([]byte, int(duration*sampleRate)*2))
+}

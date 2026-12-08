@@ -1,7 +1,7 @@
 [project]
 name = "morse-trainer"
 version = "0.1.0"
-description = ""
+description = "Application for learning and practicing morse code."
 authors = [
     {name = "Tom Masterson",email = "kd7cyu@gmail.com"}
 ]
@@ -11,6 +11,9 @@ dependencies = [
     "numpy (>=2.4.1,<3.0.0)",
     "sounddevice (>=0.5.5,<0.6.0)",
 ]
+
+[project.scripts]
+morse_trainer = "morse-trainer.morse_trainer:main"
 
 [tool.poetry]
 packages = [

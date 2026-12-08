@@ -20,3 +20,6 @@ MANIFEST
 **.egg-info**
 .eggs
 *.patch
+.morse-trainer
+morse-trainer
+morse-trainer.exe

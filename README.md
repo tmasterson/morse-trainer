@@ -1,5 +1,25 @@
-This is a project to train you in morse code.
+# Morse Trainer
 
-It allows you to learn code in groups, test yourself on your code, listen to QSOs and practice copying QSOs.
+Cross-platform terminal Morse trainer for Linux, Windows, and macOS.
 
-The file morse-qso.txt holds a fairly large number of QSOs which will be selected at random for the listen to qso and copy qso options.
+It supports learning Morse characters in groups, testing code knowledge, listening to randomly selected QSOs, and practicing QSO copy. The default QSO data is embedded in the executable; use `-qso path/to/file.txt` to load another file.
+
+## Build and run
+
+Install Go 1.24 or newer, then:
+
+```sh
+go build ./cmd/morse-trainer
+./morse-trainer
+```
+
+On Windows, run `morse-trainer.exe` from a terminal that supports normal keyboard input. The TUI uses a portable curses-style library rather than a platform-specific curses implementation.
+
+Options:
+
+```text
+-wpm 20       Morse speed (words per minute)
+-qso FILE     External QSO text file; blank lines separate QSOs
+```
+
+Audio output is required. The application uses the operating system's default audio device and reports initialization errors before entering the terminal UI.
