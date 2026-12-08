@@ -91,7 +91,7 @@ func (a *App) learn() {
 			return
 		}
 		for {
-			key := a.screen.PollEvent().(*tcell.EventKey)
+			key := a.nextKey()
 			if key.Key() == tcell.KeyCtrlX {
 				return
 			}
@@ -126,7 +126,7 @@ func (a *App) test() {
 			a.status(err.Error())
 			return
 		}
-		key := a.screen.PollEvent().(*tcell.EventKey)
+		key := a.nextKey()
 		if key.Key() == tcell.KeyCtrlX {
 			return
 		}
@@ -149,7 +149,7 @@ func (a *App) listen() {
 	}
 	for {
 		a.status("Space: play random QSO   Q: return")
-		key := a.screen.PollEvent().(*tcell.EventKey)
+		key := a.nextKey()
 		if key.Rune() == 'q' || key.Rune() == 'Q' {
 			return
 		}
@@ -218,7 +218,7 @@ func (a *App) chooseGroup(groups map[int][]rune, title string) int {
 func (a *App) confirm(prompt string) bool {
 	a.status(prompt)
 	for {
-		key := a.screen.PollEvent().(*tcell.EventKey)
+		key := a.nextKey()
 		if key.Rune() == 'y' || key.Rune() == 'Y' {
 			return true
 		}
@@ -234,7 +234,7 @@ func (a *App) input() string {
 		a.draw("Input", []string{string(input)}, 0, "")
 		a.screen.ShowCursor(2+len(input), 3)
 		a.screen.Show()
-		key := a.screen.PollEvent().(*tcell.EventKey)
+		key := a.nextKey()
 		switch key.Key() {
 		case tcell.KeyEnter:
 			return string(input)
@@ -257,12 +257,25 @@ func (a *App) status(message string) {
 }
 
 func (a *App) wait() {
-	a.screen.PollEvent()
+	a.nextKey()
 }
 
 func (a *App) draw(title string, items []string, selected int, message string) {
 	a.screen.Clear()
 	w, h := a.screen.Size()
+	if w < 20 || h < 6 {
+		a.screen.ShowCursor(-1, -1)
+		put := func(x, y int, text string) {
+			for i, r := range []rune(text) {
+				if x+i < w && y >= 0 && y < h {
+					a.screen.SetContent(x+i, y, r, nil, tcell.StyleDefault)
+				}
+			}
+		}
+		put(0, 0, "Terminal too small; resize to at least 20x6.")
+		a.screen.Show()
+		return
+	}
 	put := func(x, y int, text string, style tcell.Style) {
 		for i, r := range []rune(text) {
 			if x+i < w && y >= 0 && y < h {
@@ -284,7 +297,7 @@ func (a *App) draw(title string, items []string, selected int, message string) {
 		}
 		put(2, i+3, prefix+item, style)
 	}
-	if message != "" {
+	if message != "" && h >= 2 {
 		put(2, h-2, message, tcell.StyleDefault)
 	}
 	if isMenu && selected >= 0 && selected < len(items) {
@@ -293,6 +306,17 @@ func (a *App) draw(title string, items []string, selected int, message string) {
 		a.screen.ShowCursor(-1, -1)
 	}
 	a.screen.Show()
+}
+
+func (a *App) nextKey() *tcell.EventKey {
+	for {
+		switch event := a.screen.PollEvent().(type) {
+		case *tcell.EventKey:
+			return event
+		case *tcell.EventResize:
+			a.screen.Sync()
+		}
+	}
 }
 
 func removeRune(values []rune, target rune) []rune {
