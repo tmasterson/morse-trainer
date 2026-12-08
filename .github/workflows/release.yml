@@ -41,6 +41,9 @@ jobs:
         with:
           go-version: '1.24'
           cache: true
+      - name: Install Linux audio headers
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install --yes libasound2-dev
       - name: Build archive
         shell: bash
         env:
