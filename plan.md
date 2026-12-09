@@ -48,7 +48,8 @@ The requested direction is now **Go**. The plan should therefore target a Go imp
 
 - The Go rewrite scaffold is implemented in `cmd/morse-trainer`, `internal/domain`, `internal/audio`, and `internal/ui`.
 - Domain tests, `go vet ./...`, and `go build ./cmd/morse-trainer` pass.
-- Remaining work includes hands-on terminal/audio validation on Linux, Windows, and macOS, plus review of packaging and UX edge cases.
+- Cross-platform CI passes on Linux, Windows, and macOS; tagged release `v0.1.3` has been published and its release workflow is queued.
+- Remaining work includes verifying the generated release assets, hands-on terminal/audio validation on Linux, Windows, and macOS, and review of packaging and UX edge cases.
 - The confirmed direction is Go; audio is required, workflows should be preserved while obvious bugs/UX issues are corrected, settings should be configurable, and the bundled QSO data should remain the default while external files are supported.
 - A portable curses-style TUI library is preferred over a literal curses binding, provided it delivers equivalent terminal interaction and supports Linux, Windows, and macOS.
 - Preserve the existing repository's bundled `morse-qso.txt` data unless scope changes.
