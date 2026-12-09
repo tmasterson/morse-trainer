@@ -24,11 +24,11 @@ jobs:
             archive: zip
           - os: macos-latest
             goos: darwin
-            goarch: amd64
-            archive: tar.gz
-          - os: macos-latest
-            goos: darwin
             goarch: arm64
+            archive: tar.gz
+          - os: macos-13
+            goos: darwin
+            goarch: amd64
             archive: tar.gz
     runs-on: ${{ matrix.os }}
     steps:
