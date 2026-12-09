@@ -2,7 +2,7 @@
 
 ## Problem and proposed approach
 
-Rewrite the Morse trainer as a maintainable terminal user interface that runs on Linux, Windows, and macOS while preserving the current workflows:
+Rewrite the Morse trainer as a maintainable terminal user interface that runs on Linux and Windows while preserving the current workflows:
 
 - Learn Morse characters in progressive groups.
 - Test Morse-code knowledge.
@@ -27,7 +27,7 @@ The initial recommendation was **Python**, because the existing code and domain 
 
 **Rust** offers the strongest static guarantees and excellent performance, but the project's computational needs do not justify its higher implementation complexity and longer iteration cost. It becomes preferable only if the scope expands toward a larger application, embedded audio engine, or strict single-binary distribution requirements.
 
-The requested direction is now **Go**. The plan should therefore target a Go implementation with a curses-style terminal library that explicitly supports Linux, Windows, and macOS, plus a portable audio library. Go's standalone binaries and straightforward concurrency are useful here, but the dependency choices must be validated before implementation because Go does not provide portable curses/audio support in its standard library. The domain/UI/audio boundaries should remain clean so the performance is comfortably sufficient and future ports remain feasible.
+The requested direction is now **Go**. The plan should therefore target a Go implementation with a curses-style terminal library that explicitly supports Linux and Windows, plus a portable audio library. Go's standalone binaries and straightforward concurrency are useful here, but the dependency choices must be validated before implementation because Go does not provide portable curses/audio support in its standard library. The domain/UI/audio boundaries should remain clean so the performance is comfortably sufficient and future ports remain feasible.
 
 ## Todos
 
@@ -36,7 +36,7 @@ The requested direction is now **Go**. The plan should therefore target a Go imp
 3. Extract and test the pure Morse/training/QSO domain behavior.
 4. Implement the cross-platform curses/TUI application shell and screens.
 5. Implement portable audio generation/playback and configuration.
-6. Package bundled data and executable entry points for Linux, Windows, and macOS.
+6. Package bundled data and executable entry points for Linux and Windows.
 7. Add focused tests and platform-oriented validation/documentation.
 
 ## Open decisions to confirm
@@ -48,10 +48,10 @@ The requested direction is now **Go**. The plan should therefore target a Go imp
 
 - The Go rewrite scaffold is implemented in `cmd/morse-trainer`, `internal/domain`, `internal/audio`, and `internal/ui`.
 - Domain tests, `go vet ./...`, and `go build ./cmd/morse-trainer` pass.
-- Cross-platform CI passes on Linux, Windows, and macOS; tagged release `v0.1.3` has been published and its release workflow is queued.
-- Remaining work includes verifying the generated release assets, hands-on terminal/audio validation on Linux, Windows, and macOS, and review of packaging and UX edge cases.
+- Cross-platform CI passes on Linux and Windows; tagged release `v0.1.3` has been published and its release workflow is queued.
+- Remaining work includes verifying the generated release assets, hands-on terminal/audio validation on Linux and Windows, and review of packaging and UX edge cases.
 - The confirmed direction is Go; audio is required, workflows should be preserved while obvious bugs/UX issues are corrected, settings should be configurable, and the bundled QSO data should remain the default while external files are supported.
-- A portable curses-style TUI library is preferred over a literal curses binding, provided it delivers equivalent terminal interaction and supports Linux, Windows, and macOS.
+- A portable curses-style TUI library is preferred over a literal curses binding, provided it delivers equivalent terminal interaction and supports Linux and Windows.
 - Preserve the existing repository's bundled `morse-qso.txt` data unless scope changes.
 - Avoid hard-coded audio device indices; discover/select the default device or expose an explicit setting.
 - Keep timing and scoring deterministic and testable without requiring a terminal or audio hardware.

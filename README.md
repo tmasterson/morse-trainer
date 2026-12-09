@@ -1,6 +1,6 @@
 # Morse Trainer
 
-Cross-platform terminal Morse trainer for Linux, Windows, and macOS.
+Cross-platform terminal Morse trainer for Linux and Windows.
 
 It supports learning Morse characters in groups, testing code knowledge, listening to randomly selected QSOs, and practicing QSO copy. The default QSO data is embedded in the executable; use `-qso path/to/file.txt` to load another file.
 
@@ -24,7 +24,7 @@ Options:
 
 Audio output is required. The application uses the operating system's default audio device and reports initialization errors before entering the terminal UI.
 
-Tagged releases produce archives for Linux, Windows, and macOS through GitHub Actions. Each archive contains the standalone executable with the default QSO data embedded.
+Tagged releases produce archives for Linux and Windows through GitHub Actions. Each archive contains the standalone executable with the default QSO data embedded.
 
 The original Python implementation is retained under `legacy/python` for reference but is no longer maintained or supported.
 
