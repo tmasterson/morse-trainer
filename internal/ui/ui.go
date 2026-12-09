@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Tom Masterson
+//
+// SPDX-License-Identifier: MIT
+
 package ui
 
 import (

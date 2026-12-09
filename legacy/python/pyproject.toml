@@ -2,6 +2,7 @@
 name = "morse-trainer"
 version = "0.1.0"
 description = "Application for learning and practicing morse code."
+license = "MIT"
 authors = [
     {name = "Tom Masterson",email = "kd7cyu@gmail.com"}
 ]

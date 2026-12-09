@@ -27,3 +27,7 @@ Audio output is required. The application uses the operating system's default au
 Tagged releases produce archives for Linux, Windows, and macOS through GitHub Actions. Each archive contains the standalone executable with the default QSO data embedded.
 
 The original Python implementation is retained under `legacy/python` for reference but is no longer maintained or supported.
+
+## License
+
+Copyright (c) 2026 Tom Masterson. Licensed under the [MIT License](LICENSE).
