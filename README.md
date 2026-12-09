@@ -26,6 +26,25 @@ Audio output is required. The application uses the operating system's default au
 
 Tagged releases produce archives for Linux and Windows through GitHub Actions. Each archive contains the standalone executable with the default QSO data embedded.
 
+## Install
+
+The installers download the latest published release, install the required audio/runtime dependencies, and place `morse-trainer` on the command path. Pass a release tag such as `v0.1.5` to install a specific version.
+
+Linux (amd64):
+
+```sh
+curl --fail --location https://raw.githubusercontent.com/tmasterson/morse-trainer/development/scripts/install-linux.sh | bash
+```
+
+Windows (PowerShell):
+
+```powershell
+irm https://raw.githubusercontent.com/tmasterson/morse-trainer/development/scripts/install-windows.ps1 -OutFile $env:TEMP\install-morse-trainer.ps1
+& $env:TEMP\install-morse-trainer.ps1
+```
+
+The Linux installer supports `apt`, `dnf`, `yum`, and `pacman`. Windows installs to `%LOCALAPPDATA%\MorseTrainer` and adds that directory to the per-user `PATH`. Open a new terminal after installation.
+
 The original Python implementation is retained under `legacy/python` for reference but is no longer maintained or supported.
 
 ## License
