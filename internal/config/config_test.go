@@ -6,11 +6,12 @@ package config
 
 import (
 	"os"
+	"runtime"
 	"testing"
 )
 
 func TestSaveAndLoad(t *testing.T) {
-	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	setConfigHome(t)
 
 	want := Settings{WPM: 25}
 	if err := Save(want); err != nil {
@@ -29,13 +30,15 @@ func TestSaveAndLoad(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Path() error = %v", err)
 	}
-	if mode := fileMode(t, path); mode&0077 != 0 {
-		t.Fatalf("settings file mode = %o, want owner-only permissions", mode)
+	if runtime.GOOS != "windows" {
+		if mode := fileMode(t, path); mode&0077 != 0 {
+			t.Fatalf("settings file mode = %o, want owner-only permissions", mode)
+		}
 	}
 }
 
 func TestLoadMissingUsesDefaults(t *testing.T) {
-	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	setConfigHome(t)
 
 	got, err := Load()
 	if err != nil {
@@ -44,6 +47,15 @@ func TestLoadMissingUsesDefaults(t *testing.T) {
 	if got != Default() {
 		t.Fatalf("Load() = %#v, want %#v", got, Default())
 	}
+}
+
+func setConfigHome(t *testing.T) {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Setenv("APPDATA", t.TempDir())
+		return
+	}
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 }
 
 func fileMode(t *testing.T, path string) os.FileMode {
