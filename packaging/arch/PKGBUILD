@@ -5,7 +5,8 @@ pkgdesc='Cross-platform terminal Morse trainer'
 arch=('x86_64')
 url='https://github.com/tmasterson/morse-trainer'
 license=('MIT')
-depends=('alsa-lib')
+depends=('alsa-lib' 'glibc>=2.35')
+options=('!strip' '!debug')
 source=("https://github.com/tmasterson/morse-trainer/releases/download/v${pkgver}/morse-trainer-linux-amd64.tar.gz")
 sha256sums=('SKIP')
 

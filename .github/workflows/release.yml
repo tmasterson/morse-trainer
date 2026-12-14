@@ -14,7 +14,7 @@ jobs:
     strategy:
       matrix:
         include:
-          - os: ubuntu-latest
+          - os: ubuntu-22.04
             goos: linux
             goarch: amd64
             archive: tar.gz
@@ -54,7 +54,26 @@ jobs:
           if [ "$GOOS" = "linux" ]; then
             sudo apt-get update
             sudo apt-get install --yes rpm
-            ./scripts/package-linux.sh "dist/package/${binary}" "${GITHUB_REF_NAME#v}" dist
+            version=0.0.0
+            if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+              version="${GITHUB_REF_NAME#v}"
+            fi
+            ./scripts/package-linux.sh "dist/package/${binary}" "$version" dist
+            test -f "dist/morse-trainer_${version}_amd64.deb"
+            compgen -G "dist/morse-trainer-${version}-*.rpm" >/dev/null
+            dpkg-deb -f "dist/morse-trainer_${version}_amd64.deb" Depends | grep -q 'libasound2'
+            dpkg-deb -f "dist/morse-trainer_${version}_amd64.deb" Depends | grep -q 'libc6'
+            dpkg-deb -c "dist/morse-trainer_${version}_amd64.deb" | grep -q './usr/bin/morse-trainer'
+            rpm -qpR dist/morse-trainer-"${version}"-*.rpm | grep -qx 'alsa-lib'
+            rpm -qpl dist/morse-trainer-"${version}"-*.rpm | grep -qx '/usr/bin/morse-trainer'
+            mkdir -p dist/arch-build
+            cp packaging/arch/PKGBUILD "dist/${ARCHIVE}.tar.gz" dist/arch-build/
+            checksum="$(sha256sum "dist/${ARCHIVE}.tar.gz" | cut -d' ' -f1)"
+            sed -i -e "s/^pkgver=.*/pkgver=${version}/" \
+              -e "s/^sha256sums=.*/sha256sums=('${checksum}')/" dist/arch-build/PKGBUILD
+            docker run --rm -v "$PWD/dist/arch-build:/build" -w /build archlinux:base-devel \
+              bash -euxc 'useradd -m builder; chown -R builder:builder /build; runuser -u builder -- makepkg --nodeps --noconfirm; pacman -Qip ./*.pkg.tar.zst | grep -q "alsa-lib.*glibc"; pacman -Qlp ./*.pkg.tar.zst | grep -q "/usr/bin/morse-trainer"'
+            cp dist/arch-build/*.pkg.tar.zst dist/
           fi
       - uses: actions/upload-artifact@v7
         with:
