@@ -50,7 +50,15 @@ irm https://raw.githubusercontent.com/tmasterson/morse-trainer/development/scrip
 
 The Linux installer supports `apt`, `dnf`, `yum`, and `pacman`. Windows installs to `%LOCALAPPDATA%\MorseTrainer` and adds that directory to the per-user `PATH`. Open a new terminal after installation.
 
-Linux package artifacts are also published for Debian/Ubuntu (`.deb`) and Fedora/RHEL (`.rpm`). Arch Linux users can build the included `packaging/arch/PKGBUILD` with `makepkg -si`.
+Linux amd64 releases also include packages for Debian/Ubuntu (`.deb`), Fedora/RHEL (`.rpm`), and Arch Linux (`.pkg.tar.zst`). Download the appropriate package from the release, then install it with the package manager so it also installs the required runtime libraries:
+
+```sh
+sudo apt install ./morse-trainer_VERSION_amd64.deb
+sudo dnf install ./morse-trainer-VERSION-1.x86_64.rpm  # or yum
+sudo pacman -U ./morse-trainer-VERSION-1-x86_64.pkg.tar.zst
+```
+
+Use the command for your distribution and replace `VERSION` with the downloaded package's version. Arch Linux users can alternatively build the included `packaging/arch/PKGBUILD` with `makepkg -si`.
 
 The original Python implementation is available on the `release-0.1.5` branch for reference but is no longer maintained or supported.
 
