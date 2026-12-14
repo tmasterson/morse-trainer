@@ -22,6 +22,11 @@ Options:
 -qso FILE     External QSO text file; blank lines separate QSOs
 ```
 
+The WPM value is loaded from and saved to the platform's user configuration directory:
+`$XDG_CONFIG_HOME/morse-trainer/settings.json` on Linux and the corresponding
+per-user configuration directory on Windows. The `-wpm` option overrides the
+saved value for the current run.
+
 Audio output is required. The application uses the operating system's default audio device and reports initialization errors before entering the terminal UI.
 
 Tagged releases produce archives for Linux and Windows through GitHub Actions. Each archive contains the standalone executable with the default QSO data embedded.
@@ -45,7 +50,9 @@ irm https://raw.githubusercontent.com/tmasterson/morse-trainer/development/scrip
 
 The Linux installer supports `apt`, `dnf`, `yum`, and `pacman`. Windows installs to `%LOCALAPPDATA%\MorseTrainer` and adds that directory to the per-user `PATH`. Open a new terminal after installation.
 
-The original Python implementation is retained under `legacy/python` for reference but is no longer maintained or supported.
+Linux package artifacts are also published for Debian/Ubuntu (`.deb`) and Fedora/RHEL (`.rpm`). Arch Linux users can build the included `packaging/arch/PKGBUILD` with `makepkg -si`.
+
+The original Python implementation is available on the `release-0.1.5` branch for reference but is no longer maintained or supported.
 
 ## License
 

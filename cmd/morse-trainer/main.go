@@ -12,6 +12,7 @@ import (
 
 	"github.com/gdamore/tcell/v2"
 	"github.com/tmasterson/morse-trainer/internal/audio"
+	"github.com/tmasterson/morse-trainer/internal/config"
 	"github.com/tmasterson/morse-trainer/internal/domain"
 	"github.com/tmasterson/morse-trainer/internal/ui"
 )
@@ -20,7 +21,11 @@ import (
 var bundledQSO embed.FS
 
 func main() {
-	wpm := flag.Int("wpm", domain.DefaultWPM, "Morse speed in words per minute")
+	settings, err := config.Load()
+	if err != nil {
+		log.Fatalf("load settings: %v", err)
+	}
+	wpm := flag.Int("wpm", settings.WPM, "Morse speed in words per minute")
 	qsoPath := flag.String("qso", "", "optional external QSO file")
 	flag.Parse()
 	if _, err := domain.TimingForWPM(*wpm); err != nil {

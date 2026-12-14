@@ -1,0 +1,14 @@
+pkgname=morse-trainer
+pkgver=0.1.5
+pkgrel=1
+pkgdesc='Cross-platform terminal Morse trainer'
+arch=('x86_64')
+url='https://github.com/tmasterson/morse-trainer'
+license=('MIT')
+depends=('alsa-lib')
+source=("https://github.com/tmasterson/morse-trainer/releases/download/v${pkgver}/morse-trainer-linux-amd64.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+  install -Dm755 "${srcdir}/morse-trainer" "${pkgdir}/usr/bin/morse-trainer"
+}

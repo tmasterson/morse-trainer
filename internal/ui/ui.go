@@ -14,6 +14,7 @@ import (
 
 	"github.com/gdamore/tcell/v2"
 	"github.com/tmasterson/morse-trainer/internal/audio"
+	"github.com/tmasterson/morse-trainer/internal/config"
 	"github.com/tmasterson/morse-trainer/internal/domain"
 )
 
@@ -151,6 +152,7 @@ func (a *App) listen() {
 		a.wait()
 		return
 	}
+	pauseEachLine := a.confirm("Pause after each line? (Y/N)")
 	for {
 		a.status("Space: play random QSO   Q: return")
 		key := a.nextKey()
@@ -158,12 +160,20 @@ func (a *App) listen() {
 			return
 		}
 		if key.Rune() == ' ' {
-			for _, line := range strings.Split(a.qsos[a.rng.Intn(len(a.qsos))], "\n") {
+			lines := strings.Split(a.qsos[a.rng.Intn(len(a.qsos))], "\n")
+			for lineNumber, line := range lines {
+				a.draw("Listen to QSO", lines, 0,
+					fmt.Sprintf("Playing line %d/%d...", lineNumber+1, len(lines)))
 				if err := a.audio.Play(line, a.wpm); err != nil {
 					a.status(err.Error())
 					return
 				}
-				time.Sleep(time.Second)
+				if pauseEachLine {
+					a.status("Press any key for the next line.")
+					a.wait()
+				} else {
+					time.Sleep(time.Second)
+				}
 			}
 		}
 	}
@@ -176,15 +186,15 @@ func (a *App) copy() {
 		return
 	}
 	qso := a.qsos[a.rng.Intn(len(a.qsos))]
+	pauseEachLine := a.confirm("Pause after each line? (Y/N)")
 	correct, wrong := 0, 0
 	for _, line := range strings.Split(qso, "\n") {
-		if err := a.audio.Play(line, a.wpm); err != nil {
+		input, cancelled, err := a.copyLine(line)
+		if err != nil {
 			a.status(err.Error())
 			return
 		}
-		a.status("Type the line and press Enter (Escape to quit):")
-		input := a.input()
-		if input == "" {
+		if cancelled {
 			return
 		}
 		if strings.TrimSpace(strings.ToUpper(input)) == strings.TrimSpace(strings.ToUpper(line)) {
@@ -192,15 +202,66 @@ func (a *App) copy() {
 		} else {
 			wrong++
 		}
+		if pauseEachLine {
+			a.status("Press any key for the next line.")
+			a.wait()
+		}
 	}
 	a.status(fmt.Sprintf("Correct lines: %d  Wrong: %d. Press any key.", correct, wrong))
 	a.wait()
+}
+
+func (a *App) copyLine(line string) (string, bool, error) {
+	playback, err := a.audio.Start(line, a.wpm)
+	if err != nil {
+		return "", false, err
+	}
+	var input []rune
+	paused := false
+	for {
+		a.draw("Copy QSO", []string{string(input)}, 0,
+			"Type while audio plays. Ctrl-P pause/resume, Enter submit, Escape quit.")
+		a.screen.ShowCursor(2+len(input), 3)
+		a.screen.Show()
+		key := a.nextKey()
+		switch key.Key() {
+		case tcell.KeyEnter:
+			if err := playback.Wait(); err != nil {
+				return "", false, err
+			}
+			return string(input), false, nil
+		case tcell.KeyEscape, tcell.KeyCtrlX:
+			playback.Pause()
+			_ = playback.Wait()
+			return "", true, nil
+		case tcell.KeyCtrlP:
+			if paused {
+				playback.Resume()
+			} else {
+				playback.Pause()
+			}
+			paused = !paused
+		case tcell.KeyBackspace, tcell.KeyBackspace2:
+			if len(input) > 0 {
+				input = input[:len(input)-1]
+			}
+		default:
+			if key.Rune() != 0 {
+				input = append(input, key.Rune())
+			}
+		}
+	}
 }
 
 func (a *App) settings() {
 	a.status(fmt.Sprintf("Current WPM: %d. Type a new value and press Enter:", a.wpm))
 	value := a.input()
 	if wpm, err := strconv.Atoi(value); err == nil && wpm > 0 {
+		if err := config.Save(config.Settings{WPM: wpm}); err != nil {
+			a.status(fmt.Sprintf("Could not save settings: %v", err))
+			a.wait()
+			return
+		}
 		a.wpm = wpm
 	}
 }

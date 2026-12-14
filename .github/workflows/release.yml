@@ -51,6 +51,11 @@ jobs:
           else
             tar -C dist/package -czf "dist/${ARCHIVE}.tar.gz" "${binary}"
           fi
+          if [ "$GOOS" = "linux" ]; then
+            sudo apt-get update
+            sudo apt-get install --yes rpm
+            ./scripts/package-linux.sh "dist/package/${binary}" "${GITHUB_REF_NAME#v}" dist
+          fi
       - uses: actions/upload-artifact@v7
         with:
           name: morse-trainer-${{ matrix.goos }}-${{ matrix.goarch }}

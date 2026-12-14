@@ -1,0 +1,18 @@
+# Changelog
+
+All notable changes to Morse Trainer are documented here.
+
+## [Unreleased]
+
+- Display the selected QSO while it is being played.
+- Persist the WPM setting in the platform user configuration directory.
+- Add Debian and RPM package generation to Linux releases.
+- Add optional pause, cancellation, and pause/resume controls to QSO practice.
+
+## [0.1.5] - 2026-12-09
+
+- Rewrote the trainer in Go with a portable terminal UI.
+- Added Morse learning, code testing, QSO listening, and QSO copying workflows.
+- Added Linux and Windows release archives.
+- Added Linux and Windows installation scripts.
+- Removed the legacy Python implementation from the development branch.

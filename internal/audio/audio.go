@@ -19,6 +19,11 @@ type Player struct {
 	context *oto.Context
 }
 
+type Playback struct {
+	player *oto.Player
+	done   chan error
+}
+
 func NewPlayer() (*Player, error) {
 	context, ready, err := oto.NewContext(&oto.NewContextOptions{
 		SampleRate:   44100,
@@ -33,12 +38,20 @@ func NewPlayer() (*Player, error) {
 }
 
 func (p *Player) Play(message string, wpm int) error {
+	playback, err := p.Start(message, wpm)
+	if err != nil {
+		return err
+	}
+	return playback.Wait()
+}
+
+func (p *Player) Start(message string, wpm int) (*Playback, error) {
 	if p == nil || p.context == nil {
-		return errors.New("audio player is not initialized")
+		return nil, errors.New("audio player is not initialized")
 	}
 	timing, err := domain.TimingForWPM(wpm)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	var samples bytes.Buffer
 	for _, c := range message {
@@ -64,10 +77,33 @@ func (p *Player) Play(message string, wpm int) error {
 	}
 	player := p.context.NewPlayer(bytes.NewReader(samples.Bytes()))
 	player.Play()
-	for player.IsPlaying() {
-		time.Sleep(5 * time.Millisecond)
+	playback := &Playback{player: player, done: make(chan error, 1)}
+	go func() {
+		for player.IsPlaying() {
+			time.Sleep(5 * time.Millisecond)
+		}
+		playback.done <- player.Err()
+	}()
+	return playback, nil
+}
+
+func (p *Playback) Pause() {
+	if p != nil && p.player != nil {
+		p.player.Pause()
 	}
-	return player.Close()
+}
+
+func (p *Playback) Resume() {
+	if p != nil && p.player != nil {
+		p.player.Play()
+	}
+}
+
+func (p *Playback) Wait() error {
+	if p == nil {
+		return errors.New("audio playback is not initialized")
+	}
+	return <-p.done
 }
 
 func appendTone(out *bytes.Buffer, duration float64) {
