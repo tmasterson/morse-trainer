@@ -20,13 +20,18 @@ import (
 
 type App struct {
 	screen tcell.Screen
-	audio  *audio.Player
+	audio  Audio
 	wpm    int
 	rng    *rand.Rand
 	qsos   []string
 }
 
-func New(screen tcell.Screen, player *audio.Player, wpm int, qsos []string) *App {
+type Audio interface {
+	Play(message string, wpm int) error
+	Start(message string, wpm int) (audio.Playback, error)
+}
+
+func New(screen tcell.Screen, player Audio, wpm int, qsos []string) *App {
 	return &App{screen: screen, audio: player, wpm: wpm, rng: rand.New(rand.NewSource(time.Now().UnixNano())), qsos: qsos}
 }
 

@@ -19,7 +19,13 @@ type Player struct {
 	context *oto.Context
 }
 
-type Playback struct {
+type Playback interface {
+	Pause()
+	Resume()
+	Wait() error
+}
+
+type playback struct {
 	player *oto.Player
 	done   chan error
 }
@@ -45,7 +51,7 @@ func (p *Player) Play(message string, wpm int) error {
 	return playback.Wait()
 }
 
-func (p *Player) Start(message string, wpm int) (*Playback, error) {
+func (p *Player) Start(message string, wpm int) (Playback, error) {
 	if p == nil || p.context == nil {
 		return nil, errors.New("audio player is not initialized")
 	}
@@ -77,7 +83,7 @@ func (p *Player) Start(message string, wpm int) (*Playback, error) {
 	}
 	player := p.context.NewPlayer(bytes.NewReader(samples.Bytes()))
 	player.Play()
-	playback := &Playback{player: player, done: make(chan error, 1)}
+	playback := &playback{player: player, done: make(chan error, 1)}
 	go func() {
 		for player.IsPlaying() {
 			time.Sleep(5 * time.Millisecond)
@@ -87,19 +93,19 @@ func (p *Player) Start(message string, wpm int) (*Playback, error) {
 	return playback, nil
 }
 
-func (p *Playback) Pause() {
+func (p *playback) Pause() {
 	if p != nil && p.player != nil {
 		p.player.Pause()
 	}
 }
 
-func (p *Playback) Resume() {
+func (p *playback) Resume() {
 	if p != nil && p.player != nil {
 		p.player.Play()
 	}
 }
 
-func (p *Playback) Wait() error {
+func (p *playback) Wait() error {
 	if p == nil {
 		return errors.New("audio playback is not initialized")
 	}
