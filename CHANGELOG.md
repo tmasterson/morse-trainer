@@ -8,6 +8,8 @@ All notable changes to Morse Trainer are documented here.
 - Persist the WPM setting in the platform user configuration directory.
 - Add Debian and RPM package generation to Linux releases.
 - Add optional pause, cancellation, and pause/resume controls to QSO practice.
+- Add a mockable audio interface and simulation-screen UI tests.
+- Add cross-platform configuration, domain, audio, QSO loading, and Linux packaging tests.
 
 ## [0.1.5] - 2026-12-09
 
