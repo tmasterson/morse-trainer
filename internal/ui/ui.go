@@ -87,68 +87,75 @@ func (a *App) menu(title string, items []string) rune {
 
 func (a *App) learn() {
 	groups := domain.Groups(5)
-	selection := a.chooseGroup(groups, "Choose group to learn")
-	if selection == 0 {
-		return
-	}
-	symbols := domain.GroupMembers(groups, selection, a.confirm("Combine all previous groups? (Y/N)"))
-	correct := make(map[rune]int)
-	for len(symbols) > 0 {
-		symbol := domain.RandomSymbol(symbols, a.rng)
-		a.status(fmt.Sprintf("Listening for %c — type it, CTRL-R to repeat, CTRL-X to stop", symbol))
-		if err := a.audio.Play(string(symbol), a.wpm); err != nil {
-			a.status(err.Error())
+	for {
+		selection := a.chooseGroup(groups, "Choose group to learn")
+		if selection == 0 {
 			return
 		}
-		for {
-			key := a.nextKey()
-			if key.Key() == tcell.KeyCtrlX {
+
+		symbols := domain.GroupMembers(groups, selection, a.confirm("Combine all previous groups? (Y/N)"))
+		correct := make(map[rune]int)
+		for len(symbols) > 0 {
+			symbol := domain.RandomSymbol(symbols, a.rng)
+			a.status(fmt.Sprintf("Listening for %c — type it, CTRL-R to repeat, CTRL-X to stop", symbol))
+			if err := a.audio.Play(string(symbol), a.wpm); err != nil {
+				a.status(err.Error())
 				return
 			}
-			if key.Key() == tcell.KeyCtrlR {
-				_ = a.audio.Play(string(symbol), a.wpm)
-				continue
-			}
-			if strings.ToUpper(string(key.Rune())) == string(symbol) {
-				correct[symbol]++
-				if correct[symbol] >= 3 {
-					symbols = removeRune(symbols, symbol)
+
+			for {
+				key := a.nextKey()
+				if key.Key() == tcell.KeyCtrlX {
+					return
 				}
-				break
+				if key.Key() == tcell.KeyCtrlR {
+					_ = a.audio.Play(string(symbol), a.wpm)
+					continue
+				}
+				if strings.ToUpper(string(key.Rune())) == string(symbol) {
+					correct[symbol]++
+					if correct[symbol] >= 3 {
+						symbols = removeRune(symbols, symbol)
+					}
+					break
+				}
 			}
 		}
+		a.status("Group complete. Press any key.")
+		a.wait()
 	}
-	a.status("Group complete. Press any key.")
-	a.wait()
 }
 
 func (a *App) test() {
 	groups := domain.Groups(5)
-	selection := a.chooseGroup(groups, "Choose group to test")
-	if selection == 0 {
-		return
-	}
-	symbols := domain.GroupMembers(groups, selection, true)
-	correct, wrong := 0, 0
-	for len(symbols) > 0 {
-		symbol := domain.RandomSymbol(symbols, a.rng)
-		if err := a.audio.Play(string(symbol), a.wpm); err != nil {
-			a.status(err.Error())
+	for {
+		selection := a.chooseGroup(groups, "Choose group to test")
+		if selection == 0 {
 			return
 		}
-		key := a.nextKey()
-		if key.Key() == tcell.KeyCtrlX {
-			return
+
+		symbols := domain.GroupMembers(groups, selection, true)
+		correct, wrong := 0, 0
+		for len(symbols) > 0 {
+			symbol := domain.RandomSymbol(symbols, a.rng)
+			if err := a.audio.Play(string(symbol), a.wpm); err != nil {
+				a.status(err.Error())
+				return
+			}
+			key := a.nextKey()
+			if key.Key() == tcell.KeyCtrlX {
+				return
+			}
+			if strings.ToUpper(string(key.Rune())) == string(symbol) {
+				correct++
+			} else {
+				wrong++
+			}
+			symbols = removeRune(symbols, symbol)
 		}
-		if strings.ToUpper(string(key.Rune())) == string(symbol) {
-			correct++
-		} else {
-			wrong++
-		}
-		symbols = removeRune(symbols, symbol)
+		a.status(fmt.Sprintf("Correct: %d  Wrong: %d. Press any key.", correct, wrong))
+		a.wait()
 	}
-	a.status(fmt.Sprintf("Correct: %d  Wrong: %d. Press any key.", correct, wrong))
-	a.wait()
 }
 
 func (a *App) listen() {
