@@ -6,6 +6,7 @@ package config
 
 import (
 	"os"
+	"path/filepath"
 	"runtime"
 	"testing"
 )
@@ -46,6 +47,46 @@ func TestLoadMissingUsesDefaults(t *testing.T) {
 	}
 	if got != Default() {
 		t.Fatalf("Load() = %#v, want %#v", got, Default())
+	}
+}
+
+func TestLoadRejectsInvalidSettings(t *testing.T) {
+	tests := []struct {
+		name string
+		data string
+	}{
+		{name: "invalid JSON", data: "{"},
+		{name: "zero WPM", data: `{"wpm":0}`},
+		{name: "negative WPM", data: `{"wpm":-1}`},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			setConfigHome(t)
+			path, err := Path()
+			if err != nil {
+				t.Fatalf("Path() error = %v", err)
+			}
+			if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+				t.Fatalf("MkdirAll() error = %v", err)
+			}
+			if err := os.WriteFile(path, []byte(tt.data), 0600); err != nil {
+				t.Fatalf("WriteFile() error = %v", err)
+			}
+
+			if _, err := Load(); err == nil {
+				t.Fatal("Load() error = nil, want error")
+			}
+		})
+	}
+}
+
+func TestSaveRejectsInvalidWPM(t *testing.T) {
+	setConfigHome(t)
+	for _, wpm := range []int{0, -1} {
+		if err := Save(Settings{WPM: wpm}); err == nil {
+			t.Fatalf("Save(%d) error = nil, want error", wpm)
+		}
 	}
 }
 

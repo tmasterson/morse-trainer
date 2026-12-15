@@ -55,6 +55,23 @@ func (p *Player) Start(message string, wpm int) (Playback, error) {
 	if p == nil || p.context == nil {
 		return nil, errors.New("audio player is not initialized")
 	}
+	samples, err := renderMessage(message, wpm)
+	if err != nil {
+		return nil, err
+	}
+	player := p.context.NewPlayer(bytes.NewReader(samples))
+	player.Play()
+	playback := &playback{player: player, done: make(chan error, 1)}
+	go func() {
+		for player.IsPlaying() {
+			time.Sleep(5 * time.Millisecond)
+		}
+		playback.done <- player.Err()
+	}()
+	return playback, nil
+}
+
+func renderMessage(message string, wpm int) ([]byte, error) {
 	timing, err := domain.TimingForWPM(wpm)
 	if err != nil {
 		return nil, err
@@ -81,16 +98,7 @@ func (p *Player) Start(message string, wpm int) (Playback, error) {
 		}
 		appendSilence(&samples, timing.Letter)
 	}
-	player := p.context.NewPlayer(bytes.NewReader(samples.Bytes()))
-	player.Play()
-	playback := &playback{player: player, done: make(chan error, 1)}
-	go func() {
-		for player.IsPlaying() {
-			time.Sleep(5 * time.Millisecond)
-		}
-		playback.done <- player.Err()
-	}()
-	return playback, nil
+	return samples.Bytes(), nil
 }
 
 func (p *playback) Pause() {

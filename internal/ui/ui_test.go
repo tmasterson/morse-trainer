@@ -6,6 +6,8 @@ package ui
 
 import (
 	"errors"
+	"os"
+	"reflect"
 	"testing"
 
 	"github.com/gdamore/tcell/v2"
@@ -133,6 +135,28 @@ func TestCopyLineReturnsPlaybackError(t *testing.T) {
 	}
 	if cancelled {
 		t.Fatal("copyLine() cancelled unexpectedly")
+	}
+}
+
+func TestLoadQSOs(t *testing.T) {
+	path := t.TempDir() + "/qsos.txt"
+	if err := os.WriteFile(path, []byte("CQ CQ\nDE TEST\n\n\nHELLO"), 0600); err != nil {
+		t.Fatalf("WriteFile() error = %v", err)
+	}
+
+	got, err := LoadQSO(path)
+	if err != nil {
+		t.Fatalf("LoadQSO() error = %v", err)
+	}
+	want := []string{"CQ CQ\nDE TEST", "HELLO"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("LoadQSO() = %#v, want %#v", got, want)
+	}
+}
+
+func TestLoadQSOReportsMissingFile(t *testing.T) {
+	if _, err := LoadQSO(t.TempDir() + "/missing.txt"); err == nil {
+		t.Fatal("LoadQSO() error = nil, want error")
 	}
 }
 
