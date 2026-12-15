@@ -10,6 +10,8 @@ All notable changes to Morse Trainer are documented here.
 - Add optional pause, cancellation, and pause/resume controls to QSO practice.
 - Add a mockable audio interface and simulation-screen UI tests.
 - Add cross-platform configuration, domain, audio, QSO loading, and Linux packaging tests.
+- Made it so the arch packaging script will have a current sha256som.
+- Changed the learn and test functions so that when you finish with a group it returns you to the grup selection list instead of the main menu.
 
 ## [0.1.5] - 2026-12-09
 
