@@ -7,7 +7,7 @@ url='https://github.com/tmasterson/morse-trainer'
 license=('MIT')
 depends=('alsa-lib')
 source=("https://github.com/tmasterson/morse-trainer/releases/download/v${pkgver}/morse-trainer-linux-amd64.tar.gz")
-sha256sums=('8adb99ea51f6a4b2ecb4a986c70ff7a4747ec972eb107625e0918bf08bec38b5')
+sha256sums=('652cf8b027c2f0f058a7ced1fc4408ebf89314276994f5ebc0352af542c3b539')
 
 package() {
   install -Dm755 "${srcdir}/morse-trainer" "${pkgdir}/usr/bin/morse-trainer"
