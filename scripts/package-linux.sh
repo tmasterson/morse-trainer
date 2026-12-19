@@ -32,7 +32,7 @@ if command -v dpkg-deb >/dev/null 2>&1; then
     cat >"$deb_root/DEBIAN/control" <<EOF
 Package: morse-trainer
 Version: ${version}
-Section: sound
+Section: hamradio
 Priority: optional
 Architecture: amd64
 Depends: libasound2

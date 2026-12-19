@@ -2,7 +2,7 @@
 
 All notable changes to Morse Trainer are documented here.
 
-## [Unreleased]
+## [0.1.6] - 2026-12-15
 
 - Display the selected QSO while it is being played.
 - Persist the WPM setting in the platform user configuration directory.
