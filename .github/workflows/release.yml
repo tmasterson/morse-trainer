@@ -5,6 +5,11 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release tag to publish
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -54,16 +59,17 @@ jobs:
           if [ "$GOOS" = "linux" ]; then
             sudo apt-get update
             sudo apt-get install --yes rpm
-            ./scripts/package-linux.sh "dist/package/${binary}" "${GITHUB_REF_NAME#v}" dist
+            release_tag="${{ inputs.release_tag || github.ref_name }}"
+            ./scripts/package-linux.sh "dist/package/${binary}" "${release_tag#v}" dist
           fi
       - uses: actions/upload-artifact@v7
         with:
           name: morse-trainer-${{ matrix.goos }}-${{ matrix.goarch }}
-          path: dist/morse-trainer-*
+          path: dist/morse-trainer*
           if-no-files-found: error
 
   publish:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
     needs: package
     runs-on: ubuntu-latest
     steps:
@@ -77,15 +83,15 @@ jobs:
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ inputs.release_tag || github.ref_name }}
           REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
           gh release view "$TAG" --repo "$REPOSITORY" >/dev/null 2>&1 || gh release create "$TAG" --repo "$REPOSITORY" --generate-notes
-          gh release upload "$TAG" --repo "$REPOSITORY" dist/morse-trainer-* --clobber
+          gh release upload "$TAG" --repo "$REPOSITORY" dist/morse-trainer* --clobber
       - name: Update Arch package checksum
         env:
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ inputs.release_tag || github.ref_name }}
         run: |
           set -euo pipefail
           archive="dist/morse-trainer-linux-amd64.tar.gz"
